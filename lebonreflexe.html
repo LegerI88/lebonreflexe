@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Bon Réflexe — Jeu du savoir-être professionnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine: #123935;
+    --pine-dark: #0B2725;
+    --paper: #FBF6EC;
+    --paper-dim: #F1E9D8;
+    --gold: #D9A441;
+    --gold-dark: #B3812C;
+    --coral: #E15B4F;
+    --sage: #4F8B6E;
+    --ink: #17241F;
+    --ink-soft: #4A5750;
+    --shadow: rgba(11, 39, 37, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--pine-dark);
+  }
+
+  body {
+    font-family: 'Work Sans', sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 8%, rgba(217,164,65,0.14), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(217,164,65,0.10), transparent 45%),
+      var(--pine);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 28px 16px 60px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* ---------- Enseigne / header ---------- */
+  .sign {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .sign .eyebrow {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .sign h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 10vw, 56px);
+    letter-spacing: 0.04em;
+    color: var(--paper);
+    margin: 0;
+    line-height: 0.95;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+  .sign h1 span { color: var(--gold); }
+  .sign p.tagline {
+    color: rgba(251,246,236,0.72);
+    font-size: 14px;
+    margin: 8px 0 0;
+    font-style: italic;
+  }
+
+  /* ---------- Compteur clients satisfaits ---------- */
+  .counter-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0 26px;
+  }
+  .stub {
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    background: rgba(251,246,236,0.12);
+    border: 1.5px solid rgba(217,164,65,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: rgba(251,246,236,0.5);
+    transition: all 0.35s ease;
+    flex-shrink: 0;
+  }
+  .stub.done-good {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: var(--paper);
+    transform: scale(1.05);
+  }
+  .stub.done-bad {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: var(--paper);
+  }
+  .stub.current {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(217,164,65,0.2);
+  }
+
+  /* ---------- Ticket de caisse ---------- */
+  .ticket-wrap {
+    filter: drop-shadow(0 18px 30px var(--shadow));
+  }
+  .ticket {
+    background: var(--paper);
+    border-radius: 2px;
+    position: relative;
+    padding: 30px 26px 26px;
+  }
+  .ticket::before, .ticket::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 12px;
+    background-image: linear-gradient(135deg, var(--pine-dark) 50%, transparent 50%),
+                       linear-gradient(45deg, var(--pine-dark) 50%, transparent 50%);
+    background-size: 16px 16px;
+    background-repeat: repeat-x;
+  }
+  .ticket::before { top: -1px; background-position: top; }
+  .ticket::after { bottom: -1px; transform: rotate(180deg); }
+
+  .ticket-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 1.5px dashed rgba(23,36,31,0.2);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .situation-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .situation-text {
+    font-size: 18px;
+    line-height: 1.42;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 22px;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    text-align: left;
+    background: var(--paper-dim);
+    border: 1.5px solid rgba(23,36,31,0.12);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.35;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #FBF0DA;
+    transform: translateY(-1px);
+  }
+  .choice-btn:disabled { cursor: default; }
+  .choice-btn.correct {
+    background: rgba(79,139,110,0.14);
+    border-color: var(--sage);
+    color: #245C42;
+    font-weight: 600;
+  }
+  .choice-btn.incorrect {
+    background: rgba(225,91,79,0.10);
+    border-color: var(--coral);
+    color: #A23A30;
+  }
+  .choice-btn.dim { opacity: 0.45; }
+
+  .feedback {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.show { display: block; animation: rise 0.25s ease; }
+  .feedback.good { background: rgba(79,139,110,0.12); border-left: 4px solid var(--sage); color: #234C3A; }
+  .feedback.bad { background: rgba(225,91,79,0.10); border-left: 4px solid var(--coral); color: #7E2E26; }
+  .feedback strong { display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .next-row { margin-top: 20px; text-align: right; }
+  .next-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.06em;
+    font-size: 17px;
+    background: var(--gold);
+    color: var(--pine-dark);
+    border: none;
+    padding: 11px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: inline-block; }
+  .next-btn:hover { background: var(--gold-dark); }
+
+  /* ---------- Ecran fin ---------- */
+  .end-screen { text-align: center; padding: 10px 4px 6px; }
+  .end-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    letter-spacing: 0.03em;
+    color: var(--pine);
+    margin: 6px 0 4px;
+  }
+  .end-score {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .end-score b { color: var(--gold-dark); font-size: 18px; }
+  .end-msg {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--paper-dim);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .replay-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.06em;
+    font-size: 18px;
+    background: var(--pine);
+    color: var(--paper);
+    border: none;
+    padding: 12px 26px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .replay-btn:hover { background: var(--pine-dark); }
+
+  footer.note {
+    text-align: center;
+    color: rgba(251,246,236,0.45);
+    font-size: 12px;
+    margin-top: 22px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sign">
+    <h1>LE BON <span>RÉFLEXE</span></h1>
+    <p class="tagline">Au travail, en classe et au quotidien — Vente · Commerce · Accueil</p>
+  </div>
+
+  <div class="counter-row" id="counterRow"></div>
+
+  <div class="ticket-wrap">
+    <div class="ticket" id="ticket">
+      <!-- rempli par JS -->
+    </div>
+  </div>
+
+  <footer class="note">Choisis la réaction la plus adaptée à chaque situation — au travail, en classe ou dans la vie de tous les jours.<br>Un mauvais choix ne coûte pas la partie : c'est l'occasion d'apprendre !</footer>
+</div>
+
+<script>
+const scenarios = [
+  {
+    context: "pfmp",
+    situation: "Un client entre dans la boutique pendant que vous rangez un rayon. Que faites-vous ?",
+    choices: [
+      "Je continue de ranger, il viendra me voir s'il a besoin.",
+      "J'attends qu'il m'interpelle en premier.",
+      "Je crie « Bonjour » depuis l'autre bout du magasin.",
+      "Je le salue avec le sourire et lui propose mon aide dès que possible."
+    ],
+    correct: 3,
+    feedback: "L'accueil est le premier contact avec le client : un sourire et une disponibilité immédiate donnent une bonne première impression, même en pleine tâche."
+  },
+  {
+    context: "pfmp",
+    situation: "Un client se plaint fort d'un produit défectueux, devant d'autres clients. Comment réagir ?",
+    choices: [
+      "Je reste calme, je l'écoute et je propose de régler ça posément, si besoin à l'écart.",
+      "Je hausse le ton pour me défendre.",
+      "J'ignore et j'appelle un collègue sans rien dire au client.",
+      "Je lui dis que ce n'est pas mon rayon et je repars."
+    ],
+    correct: 0,
+    feedback: "Face à un client mécontent, la maîtrise de soi et l'écoute active désamorcent la tension. S'isoler évite aussi de mettre le client mal à l'aise devant les autres."
+  },
+  {
+    context: "pfmp",
+    situation: "Vous arrivez 10 minutes en retard un matin. Que faites-vous en arrivant ?",
+    choices: [
+      "Je préviens mon responsable, je m'excuse et j'explique brièvement.",
+      "Je ne dis rien et je me mets au travail directement.",
+      "J'invente une excuse peu crédible pour éviter les questions.",
+      "Je considère que ça ne vaut plus le coup et je repars."
+    ],
+    correct: 0,
+    feedback: "La ponctualité fait partie du savoir-être professionnel. En cas de retard, la transparence et l'excuse sincère auprès du responsable sont attendues."
+  },
+  {
+    context: "pfmp",
+    situation: "Une collègue vous demande de l'aide pendant un fort coup d'affluence. Vous :",
+    choices: [
+      "Je l'aide dès que possible, dans un esprit d'équipe.",
+      "Je réponds que ce n'est pas mon rayon.",
+      "J'ignore la demande et je continue ma tâche.",
+      "Je pars en pause comme prévu."
+    ],
+    correct: 0,
+    feedback: "L'entraide entre collègues, surtout en période de forte activité, est une qualité essentielle en vente et en accueil. Le service au client passe souvent par le travail d'équipe."
+  },
+  {
+    context: "pfmp",
+    situation: "Un client vous confie un souci personnel pendant que vous l'encaissez. Vous devez faire preuve de :",
+    choices: [
+      "Curiosité, en lui posant plein de questions.",
+      "Indifférence totale.",
+      "Je partage l'information avec mes collègues juste après.",
+      "Discrétion et professionnalisme, sans jugement."
+    ],
+    correct: 3,
+    feedback: "La discrétion est une qualité clé de l'accueil : on écoute avec respect, sans curiosité excessive ni jugement, et on ne colporte pas les confidences des clients."
+  },
+  {
+    context: "pfmp",
+    situation: "Un jour de contrôle surprise, vous arrivez en tenue trop décontractée pour le poste. Quel savoir-être est concerné ?",
+    choices: [
+      "La ponctualité",
+      "La présentation",
+      "L'esprit d'équipe",
+      "La discrétion"
+    ],
+    correct: 1,
+    feedback: "La présentation (tenue, hygiène, posture) fait partie de l'image que l'on renvoie de l'entreprise auprès des clients ; elle doit être soignée en toutes circonstances, pas seulement les jours de contrôle."
+  },
+  {
+    context: "pfmp",
+    situation: "Un client vous pose une question sur un produit que vous ne connaissez pas. Vous :",
+    choices: [
+      "J'invente une réponse pour ne pas perdre de temps.",
+      "Je reconnais ne pas savoir et je propose de me renseigner ou de demander à un collègue.",
+      "Je dis juste « je ne sais pas » et je m'en vais.",
+      "J'ignore la question et change de sujet."
+    ],
+    correct: 1,
+    feedback: "L'honnêteté professionnelle vaut mieux qu'une fausse information. Proposer de se renseigner montre du sérieux et rassure le client."
+  },
+  {
+    context: "pfmp",
+    situation: "C'est la fin de journée, vous êtes fatigué(e), et un client arrive 5 minutes avant la fermeture. Vous :",
+    choices: [
+      "Je lui dis que c'est fermé.",
+      "Je le sers rapidement et sans grand soin.",
+      "Je l'accueille normalement et je le sers avec la même qualité de service.",
+      "Je lui fais comprendre qu'il dérange."
+    ],
+    correct: 2,
+    feedback: "La qualité de service doit rester constante, quelle que soit l'heure. Un client mérite le même accueil à 8h59 qu'à l'ouverture."
+  },
+  {
+    context: "pfmp",
+    situation: "Un collègue critique votre travail devant un client. Vous :",
+    choices: [
+      "Je réponds vivement, devant le client.",
+      "Je reste professionnel(le) sur le moment et j'en reparle avec mon collègue en privé ensuite.",
+      "Je quitte mon poste immédiatement.",
+      "Je critique le collègue en retour, devant le client."
+    ],
+    correct: 1,
+    feedback: "Les désaccords entre collègues ne doivent jamais se régler devant la clientèle. Le professionnalisme consiste à garder son calme sur l'instant et à en discuter à l'écart."
+  },
+  {
+    context: "pfmp",
+    situation: "On vous donne une consigne d'hygiène (par exemple : porter des gants pour manipuler certains produits). Vous :",
+    choices: [
+      "Je l'applique seulement quand le responsable est présent.",
+      "Je l'ignore si ça me fait perdre du temps.",
+      "Je demande à un collègue de le faire à ma place.",
+      "Je l'applique même quand personne ne me regarde."
+    ],
+    correct: 3,
+    feedback: "Le respect des consignes (sécurité, hygiène, procédures) doit être systématique, pas seulement sous contrôle. C'est une question de sérieux professionnel et parfois de sécurité."
+  },
+  {
+    context: "pfmp",
+    situation: "Un client hésite longtemps entre deux produits. Vous :",
+    choices: [
+      "Je le presse pour qu'il choisisse vite.",
+      "Je m'occupe d'autre chose en attendant qu'il se décide.",
+      "Je reste disponible et patient(e), et je le conseille sans le brusquer.",
+      "Je choisis à sa place pour gagner du temps."
+    ],
+    correct: 2,
+    feedback: "La patience et le conseil font partie du métier de vendeur. Brusquer un client hésitant peut le faire renoncer à l'achat, voire à revenir dans le magasin."
+  },
+  {
+    context: "pfmp",
+    situation: "Votre tuteur/tutrice vous fait une remarque constructive sur votre façon de vous adresser aux clients. Vous :",
+    choices: [
+      "Je me vexe et je n'en tiens pas compte.",
+      "Je me justifie sans vraiment écouter.",
+      "J'écoute, je remercie et j'essaie de progresser.",
+      "Je réponds que ce n'est pas grave et je change de sujet."
+    ],
+    correct: 2,
+    feedback: "Savoir recevoir une critique constructive et se remettre en question est une compétence professionnelle importante, surtout en période de formation."
+  },
+  {
+    context: "pfmp",
+    situation: "Un client âgé a du mal à se déplacer dans le magasin. Vous :",
+    choices: [
+      "Je propose spontanément mon aide, avec respect.",
+      "Je ne fais rien, ce n'est pas mon rôle.",
+      "J'attends qu'il demande de l'aide en le regardant faire.",
+      "J'appelle un collègue sans lui adresser la parole."
+    ],
+    correct: 0,
+    feedback: "L'attention portée aux clients en difficulté, et la capacité à proposer son aide spontanément, font partie du savoir-être attendu en accueil et en vente."
+  },
+  {
+    context: "pfmp",
+    situation: "Vous devez annoncer à un client qu'un produit est en rupture de stock. Vous :",
+    choices: [
+      "Je l'annonce avec tact et je propose une alternative si possible.",
+      "Je dis sèchement « c'est fini, y'en a plus ».",
+      "Je ne dis rien et le laisse chercher seul.",
+      "Je rejette la faute sur la direction devant le client."
+    ],
+    correct: 0,
+    feedback: "Le tact dans la communication, même pour une mauvaise nouvelle, et la proposition de solutions font partie du bon relationnel client."
+  },
+  {
+    context: "pfmp",
+    situation: "En période de forte affluence, plusieurs tâches s'accumulent en même temps. Vous :",
+    choices: [
+      "Je panique et j'essaie de tout faire en même temps, sans méthode.",
+      "J'abandonne certaines tâches sans prévenir personne.",
+      "Je me plains à voix haute devant les clients.",
+      "Je reste calme, je priorise les tâches et je communique avec l'équipe."
+    ],
+    correct: 3,
+    feedback: "La gestion du stress passe par le calme, l'organisation des priorités et la communication en équipe — des réflexes utiles dans toute situation de rush."
+  },
+  {
+    context: "classe",
+    situation: "Le cours a commencé à 8h00, vous arrivez à 8h05 et la porte est fermée. Vous :",
+    choices: [
+      "Je force la porte et je m'installe sans un mot.",
+      "Je frappe, je m'excuse brièvement et j'entre discrètement en dérangeant le moins possible.",
+      "Je fais demi-tour et je sèche le cours.",
+      "Je discute bruyamment dans le couloir en attendant la récréation."
+    ],
+    correct: 1,
+    feedback: "La ponctualité s'applique aussi en classe. En cas de retard, s'excuser brièvement et entrer discrètement montre du respect pour le professeur et les autres élèves."
+  },
+  {
+    context: "classe",
+    situation: "Votre téléphone vibre pendant le cours. Vous :",
+    choices: [
+      "Je le laisse dans mon sac en silencieux et j'y répondrai à la pause.",
+      "Je réponds discrètement sous la table.",
+      "Je sors du cours pour répondre sans prévenir.",
+      "Je le pose sur la table et je le regarde de temps en temps."
+    ],
+    correct: 0,
+    feedback: "La gestion de son téléphone en cours est un vrai savoir-être : il doit rester silencieux et hors de vue, comme en réunion de travail plus tard."
+  },
+  {
+    context: "quotidien",
+    situation: "Vous hésitez sur la tenue à porter pour une journée normale au lycée. Quelle tenue est la plus adaptée ?",
+    choices: [
+      "La tenue la plus voyante possible pour me faire remarquer.",
+      "Ma tenue de sport, même les jours sans EPS, par flemme.",
+      "Une tenue propre et confortable, adaptée aux activités de la journée, sans message provocant.",
+      "Peu importe, la tenue n'a aucune importance à l'école."
+    ],
+    correct: 2,
+    feedback: "Comme en entreprise, la tenue à l'école doit être adaptée au contexte : propre, correcte et respectueuse du cadre collectif. C'est aussi un entraînement pour les stages et la vie professionnelle."
+  },
+  {
+    context: "quotidien",
+    situation: "Après le cours d'EPS, vous enchaînez directement sur un autre cours. Que faites-vous ?",
+    choices: [
+      "Rien de spécial, je garde ma tenue de sport telle quelle.",
+      "Si possible, je me change et je soigne un peu ma présentation avant de retourner en cours.",
+      "Je m'assois au fond de la classe pour ne déranger personne.",
+      "J'ouvre la fenêtre en grand et je n'y pense plus."
+    ],
+    correct: 1,
+    feedback: "Prendre soin de son hygiène et de sa présentation après le sport, quand c'est possible, est une marque de respect envers les autres dans un espace partagé."
+  },
+  {
+    context: "classe",
+    situation: "Le professeur explique une notion importante et vous avez envie de discuter avec votre voisin. Vous :",
+    choices: [
+      "Je discute quand même, ce n'est pas très grave.",
+      "J'attends une pause ou la fin du cours pour échanger.",
+      "Je passe un mot discrètement.",
+      "Je chuchote en me cachant derrière ma trousse."
+    ],
+    correct: 1,
+    feedback: "Savoir se taire et écouter au bon moment est une compétence de base, en classe comme en réunion de travail : cela respecte le temps de parole de chacun."
+  },
+  {
+    context: "classe",
+    situation: "Vous remarquez que la salle où vous avez cours est en désordre après votre passage (chaises, matériel). Vous :",
+    choices: [
+      "Je pars, ce n'est pas mon rôle de ranger.",
+      "Je laisse, la classe suivante s'en chargera.",
+      "Je remets un minimum d'ordre avant de partir.",
+      "Je pousse tout dans un coin rapidement."
+    ],
+    correct: 2,
+    feedback: "Respecter les locaux et le matériel communs, et laisser un espace propre pour les suivants, est un réflexe de savoir-être qu'on retrouve aussi en entreprise (salle de pause, poste de travail...)."
+  },
+  {
+    context: "classe",
+    situation: "Votre groupe doit rendre un exposé demain et vous n'avez pas terminé votre partie. Vous :",
+    choices: [
+      "Je ne dis rien et j'espère que ça passera.",
+      "Je rends une partie bâclée sans prévenir personne.",
+      "J'accuse un camarade de ne pas avoir fait sa part.",
+      "Je préviens mon groupe à l'avance et je propose une solution."
+    ],
+    correct: 3,
+    feedback: "Prévenir en cas de difficulté et proposer une solution, plutôt que de subir ou de rejeter la faute sur les autres, est essentiel dans tout travail d'équipe — à l'école comme au travail."
+  },
+  {
+    context: "quotidien",
+    situation: "Un camarade se moque de l'accent ou de l'apparence d'un autre élève devant vous. Vous :",
+    choices: [
+      "Je ne participe pas et, si je le peux, je le fais remarquer calmement.",
+      "Je ris avec le groupe pour ne pas être exclu.",
+      "Je filme la scène pour la partager.",
+      "Je ne dis rien et j'ignore complètement la situation."
+    ],
+    correct: 0,
+    feedback: "Le respect d'autrui, malgré les différences, est un savoir-être fondamental. Rester passif ou complice face à une moquerie contribue à la banaliser."
+  },
+  {
+    context: "quotidien",
+    situation: "Vous avez filmé une scène amusante avec des camarades en classe. Vous :",
+    choices: [
+      "Je la publie directement sur les réseaux sociaux.",
+      "Je l'envoie à toute la classe sans prévenir les personnes concernées.",
+      "Je demande d'abord l'accord des personnes filmées avant de publier quoi que ce soit.",
+      "Je la publie en floutant seulement mon propre visage."
+    ],
+    correct: 2,
+    feedback: "Le respect de l'image et de la vie privée des autres (droit à l'image) fait partie du savoir-être numérique, y compris entre amis."
+  },
+  {
+    context: "classe",
+    situation: "Vous recevez une mauvaise note qui vous déçoit beaucoup. Vous :",
+    choices: [
+      "Je jette ou je froisse ma copie devant tout le monde.",
+      "Je rends la faute au professeur devant la classe.",
+      "J'accepte ma déception et j'en parle calmement au professeur pour comprendre mes erreurs.",
+      "Je décide de ne plus rien faire dans cette matière."
+    ],
+    correct: 2,
+    feedback: "Savoir gérer une émotion négative sans agressivité, et transformer une déception en dialogue constructif, est une compétence utile toute la vie, y compris au travail face à une critique."
+  },
+  {
+    context: "quotidien",
+    situation: "Vous croisez un agent d'entretien, un(e) CPE ou un(e) surveillant(e) dans un couloir du lycée. Vous :",
+    choices: [
+      "Je ne dis rien, ce n'est « que » le personnel d'entretien.",
+      "Je le/la salue normalement, comme n'importe quel adulte de l'établissement.",
+      "Je le/la salue seulement si un professeur regarde.",
+      "Cela dépend de son poste dans l'établissement."
+    ],
+    correct: 1,
+    feedback: "Le respect est dû à toutes les personnes, quel que soit leur fonction — c'est une valeur de base du savoir-être, en classe comme en entreprise."
+  },
+  {
+    context: "quotidien",
+    situation: "Quelle habitude quotidienne fait partie du savoir-être de base, à l'école comme plus tard en entreprise ?",
+    choices: [
+      "Ce n'est important que les jours d'examen.",
+      "Ce n'est nécessaire qu'en période de stage.",
+      "Cela ne concerne que les métiers en contact avec le public.",
+      "Prendre soin de son hygiène corporelle chaque jour (douche, dents, vêtements propres)."
+    ],
+    correct: 3,
+    feedback: "L'hygiène personnelle quotidienne est une base du savoir-être utile pour soi-même et pour le respect de la vie en collectivité (classe, transports, entreprise...) — pas seulement pour des occasions particulières."
+  }
+];
+
+let order = [];
+let current = 0;
+let score = 0;
+let results = []; // 'good' | 'bad' per question
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  order = shuffle([...Array(scenarios.length).keys()]);
+  current = 0;
+  score = 0;
+  results = [];
+  renderCounter();
+  renderQuestion();
+}
+
+function renderCounter() {
+  const row = document.getElementById('counterRow');
+  row.innerHTML = '';
+  for (let i = 0; i < scenarios.length; i++) {
+    const el = document.createElement('div');
+    el.className = 'stub';
+    if (i < results.length) {
+      el.className += results[i] === 'good' ? ' done-good' : ' done-bad';
+      el.textContent = results[i] === 'good' ? '✓' : '✕';
+    } else if (i === current) {
+      el.className += ' current';
+      el.textContent = i + 1;
+    } else {
+      el.textContent = i + 1;
+    }
+    row.appendChild(el);
+  }
+}
+
+function renderQuestion() {
+  const ticket = document.getElementById('ticket');
+  if (current >= scenarios.length) {
+    renderEnd();
+    return;
+  }
+  const q = scenarios[order[current]];
+  const num = String(current + 1).padStart(2, '0');
+  const total = String(scenarios.length).padStart(2, '0');
+
+  const contextInfo = {
+    pfmp: { label: "PFMP · Boutique Nova", tag: "En PFMP" },
+    classe: { label: "Lycée pro · en cours", tag: "En classe" },
+    quotidien: { label: "Vie quotidienne", tag: "Au quotidien" }
+  }[q.context] || { label: "PFMP · Boutique Nova", tag: "Situation" };
+
+  let html = `
+    <div class="ticket-meta">
+      <span>Ticket n°${num}/${total}</span>
+      <span>${contextInfo.label}</span>
+    </div>
+    <div class="situation-label">${contextInfo.tag}</div>
+    <p class="situation-text">${q.situation}</p>
+    <div class="choices" id="choicesBox">
+  `;
+  q.choices.forEach((c, i) => {
+    html += `<button class="choice-btn" data-i="${i}" onclick="answer(${i})">${c}</button>`;
+  });
+  html += `</div>
+    <div class="feedback" id="feedbackBox"></div>
+    <div class="next-row"><button class="next-btn" id="nextBtn" onclick="nextQuestion()">${current === scenarios.length - 1 ? 'Voir mon résultat →' : 'Client suivant →'}</button></div>
+  `;
+  ticket.innerHTML = html;
+}
+
+function answer(i) {
+  const q = scenarios[order[current]];
+  const btns = document.querySelectorAll('#choicesBox .choice-btn');
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === q.correct) b.classList.add('correct');
+    else if (idx === i && i !== q.correct) b.classList.add('incorrect');
+    if (idx !== i && idx !== q.correct) b.classList.add('dim');
+  });
+
+  const isGood = i === q.correct;
+  if (isGood) score++;
+  results[current] = isGood ? 'good' : 'bad';
+  renderCounter();
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback show ' + (isGood ? 'good' : 'bad');
+  fb.innerHTML = `<strong>${isGood ? '✓ Bon réflexe' : '✕ Pas le bon réflexe'}</strong>${q.feedback}`;
+
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= scenarios.length) {
+    renderCounter();
+    renderEnd();
+  } else {
+    renderQuestion();
+  }
+}
+
+function renderEnd() {
+  const ticket = document.getElementById('ticket');
+  let badge, msg;
+  if (score >= 22) {
+    badge = "Bravo, félicitations ! 🏆";
+    msg = "Félicitations ! Tu maîtrises très bien les bons réflexes de savoir-être, que ce soit en PFMP, en classe ou au quotidien. Continue ainsi, c'est un vrai atout pour ta future vie professionnelle !";
+  } else if (score >= 15) {
+    badge = "Bon(ne) élève / bon(ne) stagiaire";
+    msg = "Bien joué, tu as de bons réflexes dans l'ensemble ! Relis les explications des situations ratées : ce sont souvent des automatismes qui se travaillent avec un peu de pratique.";
+  } else if (score >= 8) {
+    badge = "Sur la bonne voie";
+    msg = "Un bon début ! Plusieurs réflexes de savoir-être méritent d'être retravaillés — relis les explications de chaque ticket, notamment celles où tu t'es trompé(e).";
+  } else {
+    badge = "À l'entraînement";
+    msg = "Ce n'est qu'un début : le savoir-être, ça se travaille avec des exemples concrets. Rejoue la partie pour mieux mémoriser les bons réflexes, en classe comme en PFMP !";
+  }
+
+  ticket.innerHTML = `
+    <div class="ticket-meta">
+      <span>Ticket de caisse</span>
+      <span>Boutique Nova</span>
+    </div>
+    <div class="end-screen">
+      <div class="situation-label">Fin de journée</div>
+      <div class="end-badge">${badge}</div>
+      <div class="end-score">Score : <b>${score}</b> / ${scenarios.length} bons réflexes</div>
+      <div class="end-msg">${msg}</div>
+      <button class="replay-btn" onclick="startGame()">Rejouer la journée ↺</button>
+    </div>
+  `;
+}
+
+startGame();
+</script>
+
+</body>
+</html>
